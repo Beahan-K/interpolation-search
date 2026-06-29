@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interpolation Search</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --card: rgba(255, 255, 255, 0.09);
+      --border: rgba(255, 255, 255, 0.2);
+      --text: #f5f7ff;
+      --muted: #b8c2d6;
+      --accent: #4fd1c5;
+      --accent-2: #7c83fd;
+      --danger: #ff6b6b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, var(--bg), #13263b);
+      color: var(--text);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 2rem;
+      font-weight: 700;
+    }
+
+    p {
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .panel {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 12px;
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      outline: none;
+    }
+
+    input::placeholder { color: #94a3b8; }
+
+    button {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: white;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(79, 209, 197, 0.25);
+    }
+
+    .result-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.2);
+      min-height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .result-success { color: #7ef0c9; }
+    .result-error { color: var(--danger); }
+
+    .hint {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+      .container { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Interpolation Search</h1>
+    <p>Enter a sorted list and a target value to find its position using the interpolation search algorithm.</p>
+
+    <div class="grid">
+      <div class="panel">
+        <label for="n">Number of elements</label>
+        <input id="n" type="number" min="1" placeholder="Example: 7" />
+
+        <label for="arr">Elements (sorted)</label>
+        <input id="arr" type="text" placeholder="Example: 10 20 30 40 50 60 70" />
+
+        <label for="key">Element to search</label>
+        <input id="key" type="number" placeholder="Example: 50" />
+
+        <button onclick="runSearch()">Find Element</button>
+        <div class="hint">The array must be sorted in ascending order.</div>
+      </div>
+
+      <div class="panel">
+        <div id="resultBox" class="result-box">Your result will appear here.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function interpolationSearch(arr, key) {
+      let low = 0;
+      let high = arr.length - 1;
+
+      while (low <= high && key >= arr[low] && key <= arr[high]) {
+        if (low === high) {
+          return arr[low] === key ? low : -1;
+        }
+
+        const pos = low + Math.floor(((key - arr[low]) * (high - low)) / (arr[high] - arr[low]));
+
+        if (arr[pos] === key) {
+          return pos;
+        }
+
+        if (arr[pos] < key) {
+          low = pos + 1;
+        } else {
+          high = pos - 1;
+        }
+      }
+
+      return -1;
+    }
+
+    function runSearch() {
+      const nInput = document.getElementById('n').value.trim();
+      const arrInput = document.getElementById('arr').value.trim();
+      const keyInput = document.getElementById('key').value.trim();
+      const resultBox = document.getElementById('resultBox');
+
+      if (!nInput || !arrInput || !keyInput) {
+        resultBox.className = 'result-box result-error';
+        resultBox.textContent = 'Please fill in all fields.';
+        return;
+      }
+
+      const n = parseInt(nInput, 10);
+      const arr = arrInput.split(/\s+/).map(Number);
+      const key = parseInt(keyInput, 10);
+
+      if (arr.length !== n) {
+        resultBox.className = 'result-box result-error';
+        resultBox.textContent = 'The number of values should match the provided count.';
+        return;
+      }
+
+      if (arr.some(isNaN) || Number.isNaN(key)) {
+        resultBox.className = 'result-box result-error';
+        resultBox.textContent = 'Please enter valid numbers only.';
+        return;
+      }
+
+      const index = interpolationSearch(arr, key);
+      if (index !== -1) {
+        resultBox.className = 'result-box result-success';
+        resultBox.textContent = `Element found at index ${index}.`;
+      } else {
+        resultBox.className = 'result-box result-error';
+        resultBox.textContent = 'Element not found.';
+      }
+    }
+  </script>
+</body>
+</html>
